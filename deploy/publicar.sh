@@ -38,9 +38,9 @@ ssh "$VPS" ALVO="$ALVO" 'sh -s' <<'REMOTO'
 set -eu
 git -C /opt/compendio-web pull -q --ff-only origin main
 git -C /opt/acervo-catolico-api pull -q --ff-only origin main
-# Proxy primeiro: cria a rede deploy_default; reload aplica mudanças no Caddyfile.
+# Proxy primeiro: cria a rede deploy_default; reload.sh valida e aplica o Caddyfile atual.
 docker compose -f /opt/compendio-web/deploy/proxy/docker-compose.yml up -d
-docker compose -f /opt/compendio-web/deploy/proxy/docker-compose.yml exec -T caddy caddy reload --config /etc/caddy/Caddyfile
+sh /opt/compendio-web/deploy/proxy/reload.sh
 if [ "$ALVO" = tudo ] || [ "$ALVO" = api ]; then
   docker compose -p acervo-catolico --project-directory /opt/acervo-catolico-api/deploy \
     -f /opt/acervo-catolico-api/deploy/docker-compose.yml up -d --no-build

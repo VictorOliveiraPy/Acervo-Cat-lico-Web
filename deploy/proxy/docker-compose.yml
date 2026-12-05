@@ -10,7 +10,9 @@ services:
       - "443:443"
       - "443:443/udp"
     volumes:
-      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      # A PASTA inteira (não só o arquivo): o `git pull` troca o Caddyfile por um arquivo novo,
+      # e um bind de arquivo único continuaria mostrando a versão antiga dentro do container.
+      - ./:/etc/caddy:ro
       # Site estático do Leão XIV no Brasil (enviado por rsync para /opt/leaonobrasil/site).
       - /opt/leaonobrasil/site:/srv/leaonobrasil:ro
       - caddy_dados:/data

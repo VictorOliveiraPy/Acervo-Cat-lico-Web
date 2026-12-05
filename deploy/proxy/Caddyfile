@@ -1,3 +1,4 @@
+# Depois de editar: commit + push, e na VPS `git -C /opt/compendio-web pull` + `sh /opt/compendio-web/deploy/proxy/reload.sh`.
 # O certificado só sai depois que o DNS (Cloudflare, "DNS only") apontar para o IP desta VPS.
 compendio-catolico.com {
 	encode zstd gzip
