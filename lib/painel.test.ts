@@ -53,6 +53,7 @@ describe("voz própria", () => {
     expect(aceitaVozPropria("cinema")).toBe(true);
     expect(aceitaVozPropria("objecao")).toBe(true);
     expect(aceitaVozPropria("catequese")).toBe(true);
+    expect(aceitaVozPropria("animado")).toBe(true);
     expect(aceitaVozPropria("meme")).toBe(false);
   });
 });

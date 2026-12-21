@@ -55,9 +55,9 @@ export function pedidoEmAndamento(status: string): boolean {
   return status === "na_fila" || status === "gerando";
 }
 
-/** Todos os modelos de vídeo (Cinema, Catequese e Objeção) sincronizam a gravação real. */
+/** Todos os modelos de vídeo (Cinema, Catequese, Objeção e o E se animado) saem com a voz de quem administra. */
 export function aceitaVozPropria(formato: string): boolean {
-  return formato === "cinema" || formato === "catequese" || formato === "objecao";
+  return formato === "cinema" || formato === "catequese" || formato === "objecao" || formato === "animado";
 }
 
 /** Quanto o vídeo dura. Na automática, o roteirista decide pelo assunto (1 a 10 minutos). */

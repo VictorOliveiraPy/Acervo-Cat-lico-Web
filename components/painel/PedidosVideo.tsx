@@ -8,7 +8,7 @@ import { GravarVoz } from "@/components/painel/GravarVoz";
 import { DURACOES, STATUS_PEDIDO, aceitaVozPropria, notasComDuracao, pedidoEmAndamento } from "@/lib/painel";
 import type { Pedido } from "@/lib/services/estudioService";
 
-const NOME_DO_FORMATO: Record<string, string> = { cinema: "Cinema", catequese: "Catequese", objecao: "Objeção" };
+const NOME_DO_FORMATO: Record<string, string> = { cinema: "Cinema", catequese: "Catequese", objecao: "Objeção", animado: "E se animado" };
 
 const CAMPO = "w-full rounded-edge border border-border-strong bg-raised px-3 py-2 text-body text-ink focus:border-accent focus:outline-none";
 
@@ -17,9 +17,10 @@ function NovoPedido() {
   const [enviando, iniciar] = useTransition();
   const [mensagem, setMensagem] = useState("");
   const [formato, setFormato] = useState("cinema");
-  const [minhaVoz, setMinhaVoz] = useState(true);
   const [duracao, setDuracao] = useState("auto");
   const podeVoz = aceitaVozPropria(formato);
+  // O E se animado tem sempre de 45 a 60 s: a duração não se escolhe.
+  const animado = formato === "animado";
 
   return (
     <form
@@ -29,15 +30,13 @@ function NovoPedido() {
           const resultado = await pedirVideoAction({
             tema: String(form.get("tema") ?? ""),
             pergunta: String(form.get("pergunta") ?? ""),
-            notas: notasComDuracao(String(form.get("notas") ?? ""), duracao),
+            notas: notasComDuracao(String(form.get("notas") ?? ""), animado ? "auto" : duracao),
             formato,
-            voz_propria: podeVoz && minhaVoz,
+            voz_propria: podeVoz,
           });
           setMensagem(
             resultado.ok
-              ? podeVoz && minhaVoz
-                ? "Pedido na fila. Sai com a sua voz clonada, ou com a sintética se o ElevenLabs estiver sem crédito."
-                : "Pedido na fila. O gerador começa assim que estiver ligado."
+              ? "Pedido na fila. Sai com a sua voz clonada; se o ElevenLabs estiver sem crédito, o roteiro aparece aqui para você gravar."
               : resultado.mensagem,
           );
           if (resultado.ok) router.refresh();
@@ -68,10 +67,13 @@ function NovoPedido() {
         <label className="flex items-center gap-2">
           <input type="radio" name="formato" value="objecao" checked={formato === "objecao"} onChange={() => setFormato("objecao")} className="accent-accent" /> Objeção (resposta a uma acusação)
         </label>
+        <label className="flex items-center gap-2">
+          <input type="radio" name="formato" value="animado" checked={animado} onChange={() => setFormato("animado")} className="accent-accent" /> E se…? animado (bonequinhos em 3D, 45 a 60 s)
+        </label>
       </fieldset>
       <label className="flex flex-col gap-1 text-meta text-ink">
         Duração
-        <select value={duracao} onChange={(evento) => setDuracao(evento.target.value)} className={CAMPO}>
+        <select value={animado ? "auto" : duracao} disabled={animado} onChange={(evento) => setDuracao(evento.target.value)} className={`${CAMPO} disabled:opacity-60`}>
           {DURACOES.map((opcao) => (
             <option key={opcao.valor} value={opcao.valor}>
               {opcao.nome}
@@ -79,16 +81,9 @@ function NovoPedido() {
           ))}
         </select>
       </label>
-      <label className={`flex items-center gap-2 text-meta ${podeVoz ? "text-ink" : "text-ink-muted"}`}>
-        <input
-          type="checkbox"
-          checked={podeVoz && minhaVoz}
-          disabled={!podeVoz}
-          onChange={(evento) => setMinhaVoz(evento.target.checked)}
-          className="accent-accent"
-        />
-        Narrar com a minha voz clonada (ElevenLabs; sem crédito, sai com a voz sintética)
-      </label>
+      <p className="text-meta text-ink-muted">
+        Narrado sempre com a sua voz: a clonada no ElevenLabs ou, sem crédito, a gravação que você faz aqui.
+      </p>
       <div className="flex flex-wrap items-center gap-3">
         <button type="submit" disabled={enviando} className="btn btn-primary disabled:opacity-60">
           {enviando ? "Enviando…" : "Pedir vídeo"}
@@ -181,11 +176,10 @@ function Series() {
   const router = useRouter();
   const [ocupado, iniciar] = useTransition();
   const [mensagem, setMensagem] = useState("");
-  const [minhaVoz, setMinhaVoz] = useState(true);
 
   function pedir(serie: "santo" | "evangelho") {
     iniciar(async () => {
-      const resultado = await pedirSerieAction(serie, minhaVoz);
+      const resultado = await pedirSerieAction(serie, true);
       setMensagem(resultado.ok ? `Na fila: ${resultado.tema}.` : resultado.mensagem);
       if (resultado.ok) router.refresh();
     });
@@ -205,10 +199,6 @@ function Series() {
           Evangelho de amanhã (Catequese)
         </button>
       </div>
-      <label className="flex items-center gap-2 text-meta text-ink">
-        <input type="checkbox" checked={minhaVoz} onChange={(evento) => setMinhaVoz(evento.target.checked)} className="accent-accent" />
-        Narrados com a minha voz
-      </label>
       <p role="status" aria-live="polite" className="text-meta text-ink-muted">
         {mensagem}
       </p>
