@@ -5,10 +5,15 @@ import { useEffect, useState, useTransition } from "react";
 
 import { mudarPedidoAction, pedirSerieAction, pedirVideoAction } from "@/app/(pt)/painel/videos/actions";
 import { GravarVoz } from "@/components/painel/GravarVoz";
-import { DURACOES, STATUS_PEDIDO, aceitaVozPropria, notasComDuracao, pedidoEmAndamento } from "@/lib/painel";
+import { DURACOES, ESTILOS_ANIMADOS, STATUS_PEDIDO, aceitaVozPropria, eAnimado, notasComDuracao, pedidoEmAndamento } from "@/lib/painel";
 import type { Pedido } from "@/lib/services/estudioService";
 
-const NOME_DO_FORMATO: Record<string, string> = { cinema: "Cinema", catequese: "Catequese", objecao: "Objeção", animado: "E se animado" };
+const NOME_DO_FORMATO: Record<string, string> = {
+  cinema: "Cinema",
+  catequese: "Catequese",
+  objecao: "Objeção",
+  ...Object.fromEntries(ESTILOS_ANIMADOS.map((estilo) => [estilo.valor, estilo.nome])),
+};
 
 const CAMPO = "w-full rounded-edge border border-border-strong bg-raised px-3 py-2 text-body text-ink focus:border-accent focus:outline-none";
 
@@ -19,8 +24,8 @@ function NovoPedido() {
   const [formato, setFormato] = useState("cinema");
   const [duracao, setDuracao] = useState("auto");
   const podeVoz = aceitaVozPropria(formato);
-  // O E se animado tem sempre de 45 a 60 s: a duração não se escolhe.
-  const animado = formato === "animado";
+  // Nos animados a duração vem do estilo (a história completa não tem teto): não se escolhe.
+  const animado = eAnimado(formato);
 
   return (
     <form
@@ -67,9 +72,11 @@ function NovoPedido() {
         <label className="flex items-center gap-2">
           <input type="radio" name="formato" value="objecao" checked={formato === "objecao"} onChange={() => setFormato("objecao")} className="accent-accent" /> Objeção (resposta a uma acusação)
         </label>
-        <label className="flex items-center gap-2">
-          <input type="radio" name="formato" value="animado" checked={animado} onChange={() => setFormato("animado")} className="accent-accent" /> E se…? animado (bonequinhos em 3D, 45 a 60 s)
-        </label>
+        {ESTILOS_ANIMADOS.map((estilo) => (
+          <label key={estilo.valor} className="flex items-center gap-2">
+            <input type="radio" name="formato" value={estilo.valor} checked={formato === estilo.valor} onChange={() => setFormato(estilo.valor)} className="accent-accent" /> {estilo.nome} ({estilo.nota}; bonequinhos em 3D)
+          </label>
+        ))}
       </fieldset>
       <label className="flex flex-col gap-1 text-meta text-ink">
         Duração

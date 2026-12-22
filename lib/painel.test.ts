@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { DURACOES, STATUS_PEDIDO, aceitaVozPropria, notasComDuracao, isAdminEmail, nomeDoEvento, pedidoEmAndamento, slugDoTitulo, variacao } from "@/lib/painel";
+import { DURACOES, ESTILOS_ANIMADOS, STATUS_PEDIDO, aceitaVozPropria, eAnimado, notasComDuracao, isAdminEmail, nomeDoEvento, pedidoEmAndamento, slugDoTitulo, variacao } from "@/lib/painel";
 
 describe("acesso ao painel", () => {
   it("aceita só e-mails da lista, sem diferença de maiúsculas e espaços", () => {
@@ -54,7 +54,17 @@ describe("voz própria", () => {
     expect(aceitaVozPropria("objecao")).toBe(true);
     expect(aceitaVozPropria("catequese")).toBe(true);
     expect(aceitaVozPropria("animado")).toBe(true);
+    expect(aceitaVozPropria("animado_historia")).toBe(true);
+    expect(aceitaVozPropria("animado_eu")).toBe(true);
     expect(aceitaVozPropria("meme")).toBe(false);
+  });
+});
+
+describe("estilos animados", () => {
+  it("E se, história e primeira pessoa", () => {
+    expect(ESTILOS_ANIMADOS.map((estilo) => estilo.valor)).toEqual(["animado", "animado_historia", "animado_eu"]);
+    expect(eAnimado("animado_eu")).toBe(true);
+    expect(eAnimado("cinema")).toBe(false);
   });
 });
 

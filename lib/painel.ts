@@ -55,9 +55,20 @@ export function pedidoEmAndamento(status: string): boolean {
   return status === "na_fila" || status === "gerando";
 }
 
-/** Todos os modelos de vídeo (Cinema, Catequese, Objeção e o E se animado) saem com a voz de quem administra. */
+/** Os três estilos de vídeo animado (bonequinhos em 3D): mesmo motor, roteiro diferente. A duração vem do estilo. */
+export const ESTILOS_ANIMADOS = [
+  { valor: "animado", nome: "Animado E se…?", nota: "uma hipótese que ensina, 60 a 80 s" },
+  { valor: "animado_historia", nome: "Animado história", nota: "a vida inteira, do nascimento à santidade, sem limite de tempo" },
+  { valor: "animado_eu", nome: "Animado em primeira pessoa", nota: "quem viveu conta, 60 a 80 s" },
+] as const;
+
+export function eAnimado(formato: string): boolean {
+  return ESTILOS_ANIMADOS.some((estilo) => estilo.valor === formato);
+}
+
+/** Todos os modelos de vídeo (Cinema, Catequese, Objeção e os animados) saem com a voz de quem administra. */
 export function aceitaVozPropria(formato: string): boolean {
-  return formato === "cinema" || formato === "catequese" || formato === "objecao" || formato === "animado";
+  return formato === "cinema" || formato === "catequese" || formato === "objecao" || eAnimado(formato);
 }
 
 /** Quanto o vídeo dura. Na automática, o roteirista decide pelo assunto (1 a 10 minutos). */
